@@ -1,0 +1,91 @@
+{
+  "properties": {
+    "displayName": "Sync orders to ERP (hardened)",
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "triggers": {
+        "When_an_order_webhook_arrives": {
+          "type": "Request",
+          "kind": "Http",
+          "inputs": {
+            "schema": {}
+          }
+        }
+      },
+      "actions": {
+        "Try_sync_orders": {
+          "type": "Scope",
+          "actions": {
+            "Get_orders_from_ERP": {
+              "type": "Http",
+              "inputs": {
+                "method": "GET",
+                "uri": "@parameters('erpBaseUrl')/api/orders",
+                "headers": {
+                  "Authorization": "@{concat('Bearer ', parameters('erpApiToken'))}"
+                },
+                "retryPolicy": {
+                  "type": "exponential",
+                  "count": 3,
+                  "interval": "PT10S"
+                }
+              },
+              "runAfter": {}
+            },
+            "Apply_to_each_order": {
+              "type": "Foreach",
+              "foreach": "@body('Get_orders_from_ERP')?['orders']",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              },
+              "actions": {
+                "Create_order_item_in_SharePoint": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "PostItem"
+                    },
+                    "parameters": {
+                      "dataset": "@parameters('sharepointSiteUrl')",
+                      "table": "Orders",
+                      "item/Title": "@items('Apply_to_each_order')?['id']"
+                    }
+                  },
+                  "runAfter": {}
+                }
+              },
+              "runAfter": {
+                "Get_orders_from_ERP": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {}
+        },
+        "Catch_sync_failure": {
+          "type": "Scope",
+          "actions": {
+            "Compose_failure_notification": {
+              "type": "Compose",
+              "inputs": "Order sync failed. Check run history for details.",
+              "runAfter": {}
+            }
+          },
+          "runAfter": {
+            "Try_sync_orders": [
+              "Failed",
+              "TimedOut",
+              "Skipped"
+            ]
+          }
+        }
+      }
+    },
+    "connectionReferences": {}
+  }
+}

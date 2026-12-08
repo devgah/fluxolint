@@ -1,0 +1,67 @@
+{
+  "properties": {
+    "displayName": "Sync orders to ERP",
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Http",
+          "inputs": {
+            "schema": {}
+          }
+        }
+      },
+      "actions": {
+        "HTTP": {
+          "type": "Http",
+          "inputs": {
+            "method": "GET",
+            "uri": "https://erp.example.com/api/orders?api_key=sk-1234567890abcdefghijklmn",
+            "headers": {
+              "Authorization": "Bearer abcdefghijklmnopqrstuvwxyz123456"
+            }
+          },
+          "runAfter": {}
+        },
+        "For_each": {
+          "type": "Foreach",
+          "foreach": "@body('HTTP')?['orders']",
+          "actions": {
+            "Create_item": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PostItem"
+                },
+                "parameters": {
+                  "dataset": "https://contoso.sharepoint.com/sites/ops",
+                  "table": "Orders",
+                  "item/Title": "@items('For_each')?['id']"
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "runAfter": {
+            "HTTP": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Compose": {
+          "type": "Compose",
+          "inputs": "done",
+          "runAfter": {
+            "For_each": [
+              "Succeeded"
+            ]
+          }
+        }
+      }
+    },
+    "connectionReferences": {}
+  }
+}
