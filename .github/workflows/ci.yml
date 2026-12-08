@@ -25,5 +25,5 @@ jobs:
         continue-on-error: true
       - name: Demo must detect the bad flow
         run: |
-          node dist/cli.js scan examples/flows/bad-flow.json --format json > report.json
+          node dist/cli.js scan examples/flows/bad-flow.json --format json > report.json || true
           node -e "const r=require('./report.json'); if(r.totals.errors<1) { console.error('expected errors'); process.exit(1); } console.log('ok: errors=' + r.totals.errors)"
