@@ -7,20 +7,20 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 }
 
 function getDefinition(raw: unknown): Record<string, unknown> {
-  if (!isRecord(raw)) throw new Error("Flow definition must be a JSON object.");
-  // Exported flow: { properties: { definition: {...}, connectionReferences: {...} } }
+  if (!isRecord(raw)) throw new Error("A definição do fluxo precisa ser um objeto JSON.");
+  // Fluxo exportado: { properties: { definition: {...}, connectionReferences: {...} } }
   if (isRecord(raw.properties) && isRecord(raw.properties.definition)) {
     return raw.properties.definition;
   }
-  // Direct definition: { definition: { ... } }
+  // Definição direta: { definition: { ... } }
   if (isRecord(raw.definition) && (isRecord(raw.definition.actions) || isRecord(raw.definition.triggers))) {
     return raw.definition;
   }
-  // Bare definition: { triggers: {...}, actions: {...} }
+  // Definição raiz: { triggers: {...}, actions: {...} }
   if (isRecord(raw.triggers) || isRecord(raw.actions)) {
     return raw;
   }
-  throw new Error("Could not find a Power Automate flow definition (expected properties.definition, definition, or a root with triggers/actions).");
+  throw new Error("Não foi possível encontrar uma definição de fluxo do Power Automate (esperado properties.definition, definition ou um objeto com triggers/actions).");
 }
 
 function getConnectionReferences(raw: unknown): Record<string, unknown> {
@@ -120,7 +120,7 @@ export async function loadFlowFile(filePath: string): Promise<FlowContext> {
     raw = JSON.parse(text);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    throw new Error(`Invalid JSON in ${filePath}: ${msg}`);
+    throw new Error(`JSON inválido em ${filePath}: ${msg}`);
   }
   return parseFlowDefinition(raw, abs);
 }

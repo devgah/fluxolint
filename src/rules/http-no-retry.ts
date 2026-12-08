@@ -3,7 +3,7 @@ import type { Finding, Rule } from "../types.js";
 export const httpNoRetryRule: Rule = {
   id: "http-no-retry-policy",
   severity: "info",
-  description: "Flags HTTP actions without an explicit retry policy.",
+  description: "Sinaliza ações HTTP sem política de retry explícita.",
   check(ctx) {
     const findings: Finding[] = [];
     for (const action of ctx.actions) {
@@ -15,11 +15,11 @@ export const httpNoRetryRule: Rule = {
       findings.push({
         ruleId: this.id,
         severity: this.severity,
-        message: `HTTP action "${action.name}" has no explicit retry policy.`,
+        message: `A ação HTTP "${action.name}" não tem política de retry explícita.`,
         action: action.name,
         path: action.path,
         suggestion:
-          "Define inputs.retryPolicy (for example type 'exponential' with a bounded count/interval) or explicitly set type 'none' when retries are unsafe. Making the choice explicit prevents accidental duplicate calls or silent overload.",
+          "Defina inputs.retryPolicy (por exemplo type 'exponential' com contagem/intervalo limitados) ou defina explicitamente type 'none' quando repetir não for seguro. Deixar a escolha explícita evita chamadas duplicadas ou sobrecarga silenciosa.",
       });
     }
     return findings;

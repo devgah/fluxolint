@@ -9,7 +9,7 @@ function hasFailureHandler(ctxActions: import("../types.js").FlowAction[], actio
 }
 
 function isCatchScope(action: import("../types.js").FlowAction): boolean {
-  // A scope that runs after something on failure/timeout/skipped is a catch handler itself.
+  // Um Scope que roda após outro em falha/timeout/skipped é ele próprio um catch.
   return Object.values(action.runAfter).some((statuses) =>
     statuses.some((s) => s === "Failed" || s === "TimedOut" || s === "Skipped"),
   );
@@ -18,24 +18,24 @@ function isCatchScope(action: import("../types.js").FlowAction): boolean {
 export const scopeNoCatchRule: Rule = {
   id: "scope-without-catch",
   severity: "warning",
-  description: "Flags top-level Scopes that are not followed by failure handling.",
+  description: "Sinaliza Scopes de topo sem um Scope de captura para falhas.",
   check(ctx) {
     const findings: Finding[] = [];
     for (const action of ctx.actions) {
       if (action.type !== "Scope") continue;
-      // Only top-level scopes (nested scopes are usually structural).
+      // Apenas scopes de topo (scopes aninhados costumam ser estruturais).
       if (action.parent) continue;
-      // A scope that is itself a catch handler does not need its own catch.
+      // Um scope que já é catch não precisa de outro catch.
       if (isCatchScope(action)) continue;
       if (hasFailureHandler(ctx.actions, action.name)) continue;
       findings.push({
         ruleId: this.id,
         severity: this.severity,
-        message: `Top-level Scope "${action.name}" has no catch handler.`,
+        message: `O Scope de topo "${action.name}" não tem um handler de captura.`,
         action: action.name,
         path: action.path,
         suggestion:
-          "Add a companion Scope that runs after this Scope on Failed, TimedOut, or Skipped. This try/catch pattern makes failures observable and prevents silent partial runs.",
+          "Adicione um Scope complementar que rode após este Scope em Failed, TimedOut ou Skipped. Esse padrão try/catch torna falhas observáveis e evita execuções parciais silenciosas.",
       });
     }
     return findings;

@@ -1,6 +1,6 @@
 import pc from "picocolors";
 import path from "node:path";
-import type { ScanReport, ScanResult, Severity } from "./types.js";
+import type { ScanReport, Severity } from "./types.js";
 
 function icon(severity: Severity): string {
   if (severity === "error") return pc.red("✖");
@@ -9,9 +9,13 @@ function icon(severity: Severity): string {
 }
 
 function label(severity: Severity): string {
-  if (severity === "error") return pc.red("error");
-  if (severity === "warning") return pc.yellow("warning");
+  if (severity === "error") return pc.red("erro");
+  if (severity === "warning") return pc.yellow("aviso");
   return pc.blue("info");
+}
+
+function plural(n: number, singular: string, pluralForm: string): string {
+  return `${n} ${n === 1 ? singular : pluralForm}`;
 }
 
 export function formatText(report: ScanReport, cwd = process.cwd()): string {
@@ -19,21 +23,27 @@ export function formatText(report: ScanReport, cwd = process.cwd()): string {
   for (const result of report.results) {
     const rel = path.relative(cwd, result.file) || result.file;
     if (result.findings.length === 0) {
-      lines.push(pc.green("✔") + " " + pc.dim(rel) + pc.dim(` (${result.stats.actions} actions)`));
+      lines.push(pc.green("✔") + " " + pc.dim(rel) + pc.dim(` (${plural(result.stats.actions, "ação", "ações")})`));
       continue;
     }
     lines.push("");
-    lines.push(pc.underline(rel) + pc.dim(` (${result.stats.actions} actions, ${result.stats.triggers} triggers)`));
+    lines.push(
+      pc.underline(rel) +
+        pc.dim(` (${plural(result.stats.actions, "ação", "ações")}, ${plural(result.stats.triggers, "gatilho", "gatilhos")})`),
+    );
     for (const f of result.findings) {
-      const where = f.action ? pc.cyan(f.action) : pc.dim("flow");
+      const where = f.action ? pc.cyan(f.action) : pc.dim("fluxo");
       lines.push(`  ${icon(f.severity)} ${label(f.severity)} ${pc.dim(f.ruleId)} ${where}`);
       lines.push(`    ${f.message}`);
-      lines.push(pc.dim(`    fix: ${f.suggestion}`));
+      lines.push(pc.dim(`    correção: ${f.suggestion}`));
     }
   }
   lines.push("");
   const { totals } = report;
-  const summary = `${totals.files} file(s), ${totals.actions} action(s), ${totals.findings} finding(s) (${totals.errors} errors, ${totals.warnings} warnings, ${totals.infos} infos)`;
+  const summary =
+    `${plural(totals.files, "arquivo", "arquivos")}, ${plural(totals.actions, "ação", "ações")}, ` +
+    `${plural(totals.findings, "achado", "achados")} (${plural(totals.errors, "erro", "erros")}, ` +
+    `${plural(totals.warnings, "aviso", "avisos")}, ${plural(totals.infos, "info", "infos")})`;
   lines.push(totals.errors > 0 ? pc.red(summary) : totals.warnings > 0 ? pc.yellow(summary) : pc.green(summary));
   return lines.join("\n");
 }
@@ -44,27 +54,29 @@ export function formatJson(report: ScanReport): string {
 
 export function formatMarkdown(report: ScanReport, cwd = process.cwd()): string {
   const lines: string[] = [];
-  lines.push("# Fluxolint report");
+  lines.push("# Relatório Fluxolint");
   lines.push("");
   lines.push(
-    `Scanned **${report.totals.files}** file(s), **${report.totals.actions}** action(s). ` +
-      `Findings: **${report.totals.findings}** (${report.totals.errors} errors, ${report.totals.warnings} warnings, ${report.totals.infos} infos).`,
+    `Analisados **${plural(report.totals.files, "arquivo", "arquivos")}**, ` +
+      `**${plural(report.totals.actions, "ação", "ações")}**. ` +
+      `Achados: **${report.totals.findings}** (${plural(report.totals.errors, "erro", "erros")}, ` +
+      `${plural(report.totals.warnings, "aviso", "avisos")}, ${plural(report.totals.infos, "info", "infos")}).`,
   );
   lines.push("");
   for (const result of report.results) {
     const rel = path.relative(cwd, result.file) || result.file;
     lines.push(`## ${rel}`);
     lines.push("");
-    lines.push(`- Actions: ${result.stats.actions}`);
-    lines.push(`- Triggers: ${result.stats.triggers}`);
-    lines.push(`- Findings: ${result.findings.length}`);
+    lines.push(`- Ações: ${result.stats.actions}`);
+    lines.push(`- Gatilhos: ${result.stats.triggers}`);
+    lines.push(`- Achados: ${result.findings.length}`);
     lines.push("");
     if (result.findings.length === 0) {
-      lines.push("No issues found.");
+      lines.push("Nenhum problema encontrado.");
       lines.push("");
       continue;
     }
-    lines.push("| Severity | Rule | Action | Message | Suggested fix |");
+    lines.push("| Severidade | Regra | Ação | Mensagem | Correção sugerida |");
     lines.push("|---|---|---|---|---|");
     for (const f of result.findings) {
       const esc = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");

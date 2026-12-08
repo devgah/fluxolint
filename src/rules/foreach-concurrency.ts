@@ -3,7 +3,7 @@ import type { Finding, Rule } from "../types.js";
 export const foreachConcurrencyRule: Rule = {
   id: "foreach-missing-concurrency",
   severity: "info",
-  description: "Flags Foreach loops that do not declare a concurrency setting.",
+  description: "Sinaliza loops Foreach sem configuração explícita de concorrência.",
   check(ctx) {
     const findings: Finding[] = [];
     for (const action of ctx.actions) {
@@ -14,11 +14,11 @@ export const foreachConcurrencyRule: Rule = {
       findings.push({
         ruleId: this.id,
         severity: this.severity,
-        message: `Foreach "${action.name}" has no explicit concurrency setting.`,
+        message: `O loop Foreach "${action.name}" não tem configuração explícita de concorrência.`,
         action: action.name,
         path: action.path,
         suggestion:
-          "Set runtimeConfiguration.concurrency.repetitions explicitly. Use 1 when order matters or the downstream system is sensitive to parallelism; use a higher value only when the operations are safe to run in parallel.",
+          "Defina runtimeConfiguration.concurrency.repetitions explicitamente. Use 1 quando a ordem importa ou o sistema de destino é sensível a paralelismo; use um valor maior só quando as operações forem seguras em paralelo.",
       });
     }
     return findings;

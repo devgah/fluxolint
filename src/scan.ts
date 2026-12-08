@@ -65,7 +65,7 @@ export async function scanPath(target: string, options: ScanOptions = {}): Promi
             ruleId: "parse-error",
             severity: "error",
             message: msg,
-            suggestion: "Make sure the file is a valid Power Automate flow definition JSON export.",
+            suggestion: "Verifique se o arquivo é um JSON válido exportado de uma definição de fluxo do Power Automate.",
           },
         ],
         stats: { actions: 0, triggers: 0, errors: 1, warnings: 0, infos: 0 },

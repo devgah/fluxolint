@@ -1,7 +1,7 @@
 {
   "name": "fluxolint",
   "version": "0.1.0",
-  "description": "Static analyzer for Power Automate flow definitions: finds reliability and governance issues and explains how to fix them.",
+  "description": "Analisador estático para definições de fluxo do Power Automate: encontra problemas de confiabilidade e governança e sugere correções.",
   "keywords": [
     "power-automate",
     "static-analysis",
@@ -46,7 +46,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsx src/cli.ts",
-    "demo": "tsx src/cli.ts scan examples/flows --format text",
+    "demo": "tsx src/cli.ts demo",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"

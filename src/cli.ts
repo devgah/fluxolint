@@ -10,20 +10,20 @@ const program = new Command();
 
 program
   .name("fluxolint")
-  .description("Static analyzer for Power Automate flow definitions.")
+  .description("Analisador estático para definições de fluxo do Power Automate.")
   .version("0.1.0");
 
 program
   .command("scan")
-  .description("Scan a flow JSON file or a directory of flow JSON files")
-  .argument("<path>", "file or directory to scan")
-  .option("-f, --format <format>", "output format: text, json, markdown", "text")
-  .option("-o, --out <file>", "write the report to a file")
-  .option("--strict", "exit with code 1 on warnings too (default: errors only)", false)
+  .description("Analisa um arquivo JSON de fluxo ou um diretório com fluxos")
+  .argument("<caminho>", "arquivo ou diretório para analisar")
+  .option("-f, --format <formato>", "formato de saída: text, json, markdown", "text")
+  .option("-o, --out <arquivo>", "grava o relatório em um arquivo")
+  .option("--strict", "retorna código 1 também em avisos (padrão: só erros)", false)
   .action(async (target: string, opts: { format: string; out?: string; strict: boolean }) => {
     const format = opts.format as "text" | "json" | "markdown";
     if (!["text", "json", "markdown"].includes(format)) {
-      console.error(pc.red(`Unknown format: ${opts.format}. Use text, json, or markdown.`));
+      console.error(pc.red(`Formato desconhecido: ${opts.format}. Use text, json ou markdown.`));
       process.exitCode = 2;
       return;
     }
@@ -34,7 +34,7 @@ program
       const outPath = path.resolve(opts.out);
       await mkdir(path.dirname(outPath), { recursive: true });
       await writeFile(outPath, output, "utf8");
-      console.log(pc.dim(`Report written to ${outPath}`));
+      console.log(pc.dim(`Relatório gravado em ${outPath}`));
     } else {
       console.log(output);
     }
@@ -48,7 +48,7 @@ program
 
 program
   .command("demo")
-  .description("Scan the bundled example flows")
+  .description("Analisa os fluxos de exemplo incluídos no projeto")
   .action(async () => {
     const target = path.resolve(process.cwd(), "examples/flows");
     const report = await scanPath(target);

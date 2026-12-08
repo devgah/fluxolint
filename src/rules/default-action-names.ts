@@ -5,7 +5,7 @@ const DEFAULT_NAME = /^(Compose|Condition|For_each|Apply_to_each|Switch|Scope|Do
 export const defaultActionNamesRule: Rule = {
   id: "default-action-name",
   severity: "warning",
-  description: "Flags actions that still use Power Automate's default generated names.",
+  description: "Sinaliza ações que ainda usam o nome padrão gerado pelo Power Automate.",
   check(ctx) {
     const findings: Finding[] = [];
     for (const action of ctx.actions) {
@@ -13,11 +13,11 @@ export const defaultActionNamesRule: Rule = {
       findings.push({
         ruleId: this.id,
         severity: this.severity,
-        message: `Action "${action.name}" uses a default name.`,
+        message: `A ação "${action.name}" usa um nome padrão.`,
         action: action.name,
         path: action.path,
         suggestion:
-          "Rename the action to describe its intent (for example, 'Get customer from Dataverse' instead of 'Get_item_2'). Clear names make failures easier to diagnose and reviews safer.",
+          "Renomeie a ação para descrever sua intenção (por exemplo, 'Obter cliente no Dataverse' em vez de 'Get_item_2'). Nomes claros facilitam o diagnóstico de falhas e tornam revisões mais seguras.",
       });
     }
     return findings;

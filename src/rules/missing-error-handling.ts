@@ -35,7 +35,7 @@ function isProtectedByAncestor(actionName: string, ctxActions: import("../types.
 export const missingErrorHandlingRule: Rule = {
   id: "missing-error-handling",
   severity: "warning",
-  description: "Warns when risky actions have no failure/timeout path.",
+  description: "Avisa quando ações críticas não têm caminho para falha ou timeout.",
   check(ctx) {
     const findings: Finding[] = [];
     for (const action of ctx.actions) {
@@ -45,11 +45,11 @@ export const missingErrorHandlingRule: Rule = {
       findings.push({
         ruleId: this.id,
         severity: this.severity,
-        message: `Risky action "${action.name}" (${action.type}) has no failure or timeout handling.`,
+        message: `A ação crítica "${action.name}" (${action.type}) não tem tratamento para falha ou timeout.`,
         action: action.name,
         path: action.path,
         suggestion:
-          "Add a parallel branch or a following action configured to run after Failed, TimedOut, or Skipped; or wrap the action in a Scope and add a catch Scope that handles those statuses.",
+          "Adicione uma ramificação paralela ou uma ação seguinte configurada para rodar após Failed, TimedOut ou Skipped; ou envolva a ação em um Scope e crie um Scope de captura para esses status.",
       });
     }
     return findings;

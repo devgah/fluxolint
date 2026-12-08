@@ -1,44 +1,44 @@
 # Fluxolint
 
-Static analyzer for Power Automate flow definitions.
+Analisador estático para definições de fluxo do Power Automate.
 
-Fluxolint reads an exported flow JSON, walks its triggers and actions (including nested scopes/conditions/loops), and reports reliability and governance issues with concrete fixes. The core checks are deterministic — no API key, no network, no AI required.
+O Fluxolint lê o JSON exportado de um fluxo, percorre gatilhos e ações (incluindo `Scope`, `Condition`, `Foreach` e `Switch` aninhados) e aponta problemas de confiabilidade e governança com sugestões práticas de correção. As verificações são determinísticas — sem chave de API, sem rede, sem IA.
 
 ```text
 $ fluxolint scan examples/flows
 
-examples/flows/bad-flow.json (4 actions, 1 triggers)
-  ✖ error   no-hardcoded-secrets        HTTP
-    Possible hardcoded secret in "HTTP" (actions.HTTP.inputs.uri).
-    fix: Move the value to a secure parameter, environment variable, Key Vault, or a connection reference...
+examples/flows/bad-flow.json (4 ações, 1 gatilho)
+  ✖ erro  no-hardcoded-secrets        HTTP
+    Possível segredo hardcoded em "HTTP" (actions.HTTP.inputs.uri).
+    correção: Mova o valor para um parâmetro seguro, variável de ambiente, Key Vault...
 
-  ▲ warning missing-error-handling      HTTP
-    Risky action "HTTP" (Http) has no failure or timeout handling.
-    fix: Add a parallel branch or a following action configured to run after Failed, TimedOut, or Skipped...
+  ▲ aviso missing-error-handling      HTTP
+    A ação crítica "HTTP" (Http) não tem tratamento para falha ou timeout.
+    correção: Adicione uma ramificação paralela ou uma ação seguinte configurada...
 
-  ℹ info    foreach-missing-concurrency  For_each
-    Foreach "For_each" has no explicit concurrency setting.
-    fix: Set runtimeConfiguration.concurrency.repetitions explicitly...
+  ℹ info  foreach-missing-concurrency  For_each
+    O loop Foreach "For_each" não tem configuração explícita de concorrência.
+    correção: Defina runtimeConfiguration.concurrency.repetitions explicitamente...
 
-✔ examples/flows/good-flow.json (6 actions)
+✔ examples/flows/good-flow.json (6 ações)
 
-2 file(s), 10 action(s), 9 finding(s) (1 errors, 6 warnings, 2 infos)
+2 arquivos, 10 ações, 9 achados (1 erro, 6 avisos, 2 infos)
 ```
 
-## What it checks
+## O que ele verifica
 
-| Rule | Severity | What it catches |
+| Regra | Severidade | O que pega |
 |---|---|---|
-| `no-hardcoded-secrets` | error | Bearer tokens, API keys, passwords or secret-like values embedded in action inputs. |
-| `missing-error-handling` | warning | Risky actions (HTTP / connector calls) with no Failed/TimedOut/Skipped path, and no protecting ancestor Scope with a catch. |
-| `scope-without-catch` | warning | Top-level `Scope` (try) with no companion catch Scope. |
-| `http-no-retry-policy` | info | HTTP actions without an explicit `retryPolicy`. |
-| `foreach-missing-concurrency` | info | `Foreach` loops without an explicit concurrency setting. |
-| `default-action-name` | warning | Actions left with generated names like `Compose_2` / `HTTP` / `For_each`. |
+| `no-hardcoded-secrets` | erro | Tokens Bearer, chaves de API, senhas ou valores sensíveis embutidos nos inputs. |
+| `missing-error-handling` | aviso | Ações críticas (HTTP/chamadas de conector) sem caminho para `Failed`/`TimedOut`/`Skipped`, nem Scope ancestral com captura. |
+| `scope-without-catch` | aviso | `Scope` de topo (try) sem um Scope complementar de captura. |
+| `http-no-retry-policy` | info | Ações HTTP sem `retryPolicy` explícita. |
+| `foreach-missing-concurrency` | info | Loops `Foreach` sem configuração explícita de concorrência. |
+| `default-action-name` | aviso | Ações com nome padrão gerado, como `Compose_2`, `HTTP`, `For_each`. |
 
-The rules are intentionally conservative: they prefer a clear, explainable signal over noisy guesses.
+As regras são propositalmente conservadoras: preferem sinal claro e explicável a alertas ruidosos.
 
-## Install / run
+## Instalação / uso
 
 ```bash
 git clone https://github.com/devgah/fluxolint.git
@@ -47,19 +47,19 @@ npm ci
 npm run build
 ```
 
-Scan a file or a directory:
+Analisar um arquivo ou diretório:
 
 ```bash
-npx tsx src/cli.ts scan path/to/flow.json
-npx tsx src/cli.ts scan path/to/flows/ --format markdown --out report.md
-npx tsx src/cli.ts scan path/to/flows/ --format json
+npx tsx src/cli.ts scan caminho/para/flow.json
+npx tsx src/cli.ts scan caminho/para/flows/ --format markdown --out relatorio.md
+npx tsx src/cli.ts scan caminho/para/flows/ --format json
 ```
 
-Options:
+Opções:
 
-- `--format text|json|markdown` — output format (default: `text`)
-- `--out <file>` — write the report to a file
-- `--strict` — exit with code 1 on warnings too (default: errors only)
+- `--format text|json|markdown` — formato de saída (padrão: `text`)
+- `--out <arquivo>` — grava o relatório em arquivo
+- `--strict` — retorna código 1 também em avisos (padrão: só erros)
 
 ## Demo
 
@@ -67,51 +67,49 @@ Options:
 npm run demo
 ```
 
-Scans the bundled sample flows in `examples/flows/` (one intentionally problematic, one hardened).
+Analisa os fluxos de exemplo em `examples/flows/` (um intencionalmente problemático e um endurecido).
 
-## Use it as a library
+## Uso como biblioteca
 
 ```ts
 import { scanFile, scanPath, scanDefinition } from "fluxolint";
 
-const result = await scanFile("./flow.json");
-console.log(result.findings);
+const resultado = await scanFile("./flow.json");
+console.log(resultado.findings);
 
-const report = await scanPath("./flows");
-console.log(report.totals);
+const relatorio = await scanPath("./flows");
+console.log(relatorio.totals);
 ```
 
-## Flow input
-
-Fluxolint accepts the common Power Automate export shapes:
+## Formatos de entrada aceitos
 
 - `{ "properties": { "definition": { ... }, "connectionReferences": { ... } } }`
 - `{ "definition": { ... } }`
-- a bare definition with `triggers` / `actions`
+- definição direta com `triggers` / `actions`
 
-Actions are walked recursively, including nested `Scope`, `Foreach`, `If` (then/else), `Switch` cases/default, and `Until`.
+As ações são percorridas recursivamente, incluindo `Scope`, `Foreach`, `If` (then/else), casos/default de `Switch` e `Until`.
 
-## Development
+## Desenvolvimento
 
 ```bash
-npm test        # vitest
+npm test         # vitest
 npm run typecheck
 npm run build
 ```
 
-## Project layout
+## Estrutura do projeto
 
 ```text
 src/
   cli.ts            # CLI (scan, demo)
-  parser.ts         # flow JSON loader + action walker
-  scan.ts           # rule runner
-  report.ts         # text/json/markdown formatters
-  rules/            # one file per rule
-examples/flows/     # sample flows used by the demo
-tests/              # parser, rules, end-to-end scan
+  parser.ts         # leitura do JSON e caminhada pelas ações
+  scan.ts           # execução das regras
+  report.ts         # formatadores text/json/markdown
+  rules/            # uma regra por arquivo
+examples/flows/     # fluxos de exemplo usados no demo
+tests/              # parser, regras e varredura ponta a ponta
 ```
 
-## License
+## Licença
 
 MIT

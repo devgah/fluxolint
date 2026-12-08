@@ -35,6 +35,6 @@ describe("parseFlowDefinition", () => {
   });
 
   it("throws on invalid input", () => {
-    expect(() => parseFlowDefinition({})).toThrow(/Could not find/);
+    expect(() => parseFlowDefinition({})).toThrow(/Não foi possível encontrar/);
   });
 });

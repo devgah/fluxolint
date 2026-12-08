@@ -43,7 +43,7 @@ function isExpression(value: string): boolean {
 export const hardcodedSecretsRule: Rule = {
   id: "no-hardcoded-secrets",
   severity: "error",
-  description: "Detects hardcoded secrets, tokens, and credentials in action inputs.",
+  description: "Detecta segredos, tokens e credenciais escritos diretamente nos inputs das ações.",
   check(ctx) {
     const findings: Finding[] = [];
     for (const action of ctx.actions) {
@@ -53,20 +53,20 @@ export const hardcodedSecretsRule: Rule = {
         const keyMatch = looksLikeSecretKey(entry.path);
         const valueMatch = looksLikeSecretValue(entry.value);
         if (!keyMatch && !valueMatch) continue;
-        // Ignore expressions referencing secure parameters or variables.
+        // Ignora expressões que referenciam parâmetros/variáveis seguras.
         if (keyMatch && isExpression(entry.value)) continue;
-        // Avoid flagging harmless short values for key-only matches.
+        // Evita sinalizar valores curtos demais quando só a chave parece sensível.
         if (keyMatch && !valueMatch && entry.value.length < 6) continue;
         findings.push({
           ruleId: this.id,
           severity: this.severity,
-          message: `Possible hardcoded secret in "${action.name}" (${entry.path}).`,
+          message: `Possível segredo hardcoded em "${action.name}" (${entry.path}).`,
           action: action.name,
           path: entry.path,
           suggestion:
-            "Move the value to a secure parameter, environment variable, Key Vault, or a connection reference. Never store credentials in the flow definition.",
+            "Mova o valor para um parâmetro seguro, variável de ambiente, Key Vault ou conexão de referência. Nunca armazene credenciais na definição do fluxo.",
         });
-        break; // one finding per action keeps noise down
+        break; // um achado por ação para reduzir ruído
       }
     }
     return findings;
